@@ -1,0 +1,33 @@
+<h1 class="text-xl font-bold mb-4">Add to <%= @vector_store.name %></h1>
+
+<div class="card">
+  <div class="p-4">
+    <%= form_with model: [@vector_store, @document], html: { multipart: true } do |f| %>
+      <div class="mb-3">
+        <%= f.label :title, class: "block mb-1" %>
+        <%= f.text_field :title, class: "w-full rounded px-3 py-2 text-ink-900" %>
+      </div>
+      <div class="mb-3">
+        <%= f.label :notes, class: "block mb-1" %>
+        <%= f.rich_text_area :notes, class: "bg-white" %>
+      </div>
+
+      <div class="mb-4 p-3 rounded border border-white/40 bg-white/60">
+        <p class="font-semibold text-ink-900">Upload files</p>
+        <input type="file" name="document[files][]" multiple class="mt-1" />
+      </div>
+
+      <div class="mb-4 p-3 rounded border border-white/40 bg-white/60">
+        <p class="font-semibold text-ink-900">Or upload a ZIP archive</p>
+        <input type="file" name="document[zip]" accept=".zip" class="mt-1" />
+      </div>
+
+      <div class="mb-4 p-3 rounded border border-white/40 bg-white/60">
+        <p class="font-semibold text-ink-900">Or provide a Git repo URL</p>
+        <input type="url" name="document[repo_url]" placeholder="https://github.com/user/repo.git" class="w-full rounded px-3 py-2 text-ink-900" />
+      </div>
+
+      <%= f.submit "Queue Processing", class: "btn-primary" %>
+    <% end %>
+  </div>
+</div>

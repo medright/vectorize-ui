@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Jungle Surf theme: tropical palette and utilities (Tailwind v4 @theme) */
+@theme {
+  /* Jungle greens */
+  --color-jungle-950: #05261a;
+  --color-jungle-900: #0a3d2a;
+  --color-jungle-800: #0f583a;
+  --color-jungle-700: #147349;
+  --color-jungle-600: #1a8e58;
+  --color-jungle-500: #21a868;
+  --color-jungle-400: #4fc18a;
+  --color-jungle-300: #7ddbb0;
+  --color-jungle-200: #b3f1d3;
+  --color-jungle-100: #ddfbea;
+
+  /* Ocean blues */
+  --color-ocean-900: #0a2a4a;
+  --color-ocean-800: #0f3b66;
+  --color-ocean-700: #144b82;
+  --color-ocean-600: #1a5c9e;
+  --color-ocean-500: #2473bf;
+  --color-ocean-400: #4a94d6;
+  --color-ocean-300: #7ab5e6;
+  --color-ocean-200: #b5d7f3;
+  --color-ocean-100: #e2f0fb;
+
+  /* Surf teal */
+  --color-surf-900: #0b3b3c;
+  --color-surf-800: #0f5455;
+  --color-surf-700: #136c6f;
+  --color-surf-600: #178589;
+  --color-surf-500: #1a9ea3;
+  --color-surf-400: #39b7bb;
+  --color-surf-300: #6fd0d3;
+  --color-surf-200: #a9e4e6;
+  --color-surf-100: #dbf6f7;
+
+  /* Sand neutrals */
+  --color-sand-900: #4d3b2b;
+  --color-sand-800: #6a523e;
+  --color-sand-700: #876a51;
+  --color-sand-600: #a48264;
+  --color-sand-500: #c19a77;
+  --color-sand-400: #d7b490;
+  --color-sand-300: #e6cda9;
+  --color-sand-200: #f0e3c6;
+  --color-sand-100: #f8f2e4;
+
+  /* Sunset accents */
+  --color-sunset-700: #b45309;
+  --color-sunset-500: #f59e0b;
+  --color-sunset-300: #fcd34d;
+
+  /* Text */
+  --color-ink-900: #0b1210;
+  --color-ink-100: #f2fbf8;
+}
+
+/* Base adjustments */
+@layer base {
+  html, body { height: 100%; }
+}
+
+/* Utilities (Tailwind v4): define top-level classes using @apply */
+.btn { @apply inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium shadow-sm transition-colors; }
+.btn-primary { @apply inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium shadow-sm transition-colors bg-surf-600 hover:bg-surf-700 text-white; }
+.btn-secondary { @apply inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium shadow-sm transition-colors bg-jungle-700 hover:bg-jungle-800 text-white; }
+.btn-ghost { @apply inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium shadow-sm transition-colors bg-white/10 hover:bg-white/20 text-white; }
+
+.card { @apply rounded-lg bg-white/70 backdrop-blur shadow border border-white/40; }
+.nav-link { @apply text-white/90 hover:text-white; }
+.pill { @apply inline-block px-2 py-0.5 rounded-full text-xs bg-white/20 text-white; }

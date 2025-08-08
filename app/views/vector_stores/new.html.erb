@@ -1,0 +1,21 @@
+<h1 class="text-xl font-bold mb-4">New Vector Store</h1>
+
+<div class="card">
+  <div class="p-4">
+    <%= form_with model: @vector_store do |f| %>
+      <div class="mb-3">
+        <%= f.label :name, class: "block mb-1" %>
+        <%= f.text_field :name, class: "w-full rounded px-3 py-2 text-ink-900" %>
+      </div>
+      <div class="mb-3">
+        <%= f.label :description, class: "block mb-1" %>
+        <%= f.text_area :description, rows: 3, class: "w-full rounded px-3 py-2 text-ink-900" %>
+      </div>
+      <div class="mb-3">
+        <%= f.label :embedding_dimensions, class: "block mb-1" %>
+        <%= f.number_field :embedding_dimensions, value: 1536, class: "w-full rounded px-3 py-2 text-ink-900" %>
+      </div>
+      <%= f.submit "Create", class: "btn-primary" %>
+    <% end %>
+  </div>
+</div>

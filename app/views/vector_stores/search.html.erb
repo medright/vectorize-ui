@@ -1,0 +1,35 @@
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+  <h1 class="text-2xl font-bold">Search <%= @vector_store.name %></h1>
+</div>
+
+<div class="card mb-4">
+  <div class="p-4">
+    <%= form_with url: search_vector_store_path(@vector_store), method: :get do |f| %>
+      <div class="flex gap-2">
+        <input type="text" name="q" value="<%= @query %>" placeholder="Enter query" class="w-full rounded px-3 py-2 text-ink-900" />
+        <%= f.submit "Search", class: "btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @query.present? %>
+  <h2 class="text-lg font-semibold mt-2">Results for “<%= @query %>” (page <%= @page %>)</h2>
+  <ul class="mt-3 grid gap-3">
+    <% @results.each do |chunk| %>
+      <li class="card">
+        <div class="p-4">
+          <pre class="whitespace-pre-wrap text-ink-900"><%= chunk.content %></pre>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+  <div class="mt-4 flex gap-3">
+    <% if @page > 1 %>
+      <%= link_to "Prev", search_vector_store_path(@vector_store, q: @query, page: @page - 1), class: "btn-ghost" %>
+    <% end %>
+    <% if @results.size == 20 %>
+      <%= link_to "Next", search_vector_store_path(@vector_store, q: @query, page: @page + 1), class: "btn-ghost" %>
+    <% end %>
+  </div>
+<% end %>

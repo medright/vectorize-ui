@@ -1,0 +1,18 @@
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-bold">Vector Stores</h1>
+  <%= link_to "New Vector Store", new_vector_store_path, class: "btn-primary" %>
+</div>
+
+<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  <% @vector_stores.each do |vs| %>
+    <li class="card">
+      <div class="p-4 flex flex-col gap-2">
+        <%= link_to vs.name, vector_store_path(vs), class: "font-semibold text-ink-900" %>
+        <p class="text-sm text-ink-900/70">dims: <%= vs.embedding_dimensions || 1536 %></p>
+        <div>
+          <%= link_to "Open", vector_store_path(vs), class: "btn-secondary" %>
+        </div>
+      </div>
+    </li>
+  <% end %>
+</ul>

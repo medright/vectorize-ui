@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Vectorize Ui" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-gradient-to-br from-jungle-900 via-surf-700 to-sand-200 text-ink-100">
+    <header class="sticky top-0 z-10 backdrop-blur bg-jungle-900/70 border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-14">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sunset-500 to-surf-400 shadow"></div>
+            <%= link_to (content_for(:title) || "Vectorize"), root_path, class: "font-semibold text-white tracking-wide" %>
+            <% if defined?(@vector_store) && @vector_store.present? && @vector_store.persisted? %>
+              <span class="pill hidden sm:inline">Store #<%= @vector_store.id %></span>
+            <% end %>
+          </div>
+          <nav class="flex items-center gap-4">
+            <%= link_to "Home", root_path, class: "nav-link" %>
+            <% if defined?(@vector_store) && @vector_store.present? && @vector_store.persisted? %>
+              <%= link_to "Search", search_vector_store_path(@vector_store, q: params[:q], page: params[:page]), class: "nav-link" %>
+            <% end %>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+      <% if notice %>
+        <div class="mb-3 card border-green-400/40 bg-green-50/80 text-ink-900"><div class="p-3"><%= notice %></div></div>
+      <% end %>
+      <% if alert %>
+        <div class="mb-3 card border-red-400/40 bg-red-50/80 text-ink-900"><div class="p-3"><%= alert %></div></div>
+      <% end %>
+      <div class="card">
+        <div class="p-4">
+          <%= yield %>
+        </div>
+      </div>
+    </main>
+
+    <footer class="py-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 text-sm text-white/80">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p>🌴 Surf the vectors • Explore the jungle</p>
+          <p>Built with Rails + Tailwind</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

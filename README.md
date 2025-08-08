@@ -1,9 +1,24 @@
-### Project Info
+# README
 
-- this project is geared toward vector store management via a rails app.
-    - features:
-        - add/remove vector stores in a postgres db
-        - provide repo url to vectorize into your postgres db
-        - attach files and auto-detect file types for choosing the correct embedding approach
-        - name vector stores and attach specific content to it
-        - maintain a cache of repos so between version releases we only embed new content.
+This README would normally document whatever steps are necessary to get the
+application up and running.
+
+Things you may want to cover:
+
+* Ruby version
+
+* System dependencies
+
+* Configuration
+
+* Database creation
+
+* Database initialization
+
+* How to run the test suite
+
+* Services (job queues, cache servers, search engines, etc.)
+
+* Deployment instructions
+
+* ...

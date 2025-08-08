@@ -1,0 +1,44 @@
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+  <h1 class="text-xl font-bold">Document: <%= @document.title.presence || @document.id %></h1>
+  <p class="text-sm text-ink-100/80">Type: <%= @document.source_type %></p>
+</div>
+
+<%= turbo_stream_from "document_#{@document.id}" %>
+<div id="document_<%= @document.id %>_status" class="mb-4 card">
+  <div class="p-3 text-ink-900">
+    <% if @document.status.present? %>
+      <strong>Status:</strong> <%= @document.status %>
+      <% if @document.running? || @document.queued? %> (<%= @document.progress %>%) <% end %>
+      <% if @document.failed? && @document.last_error.present? %>
+        <div class="text-red-700"><%= @document.last_error %></div>
+      <% end %>
+    <% else %>
+      Waiting for status…
+    <% end %>
+  </div>
+</div>
+
+<div class="mb-3">
+  <% if @document.failed? && @document.last_error.present? %>
+    <div class="card mb-2">
+      <div class="p-3 text-red-800">
+        <strong>Last error:</strong>
+        <pre class="whitespace-pre-wrap"><%= @document.last_error %></pre>
+      </div>
+    </div>
+    <%= button_to "Retry embedding", retry_vector_store_document_path(@document.vector_store, @document), method: :post, class: "btn-secondary" %>
+  <% elsif @document.queued? || @document.running? %>
+    <div class="text-ink-100/80">Processing… (<%= @document.progress %>%)</div>
+  <% end %>
+</div>
+
+<h2 class="text-lg font-semibold mb-2">Chunks</h2>
+<ul class="grid gap-3">
+  <% @chunks.each do |chunk| %>
+    <li class="card">
+      <div class="p-3">
+        <pre class="whitespace-pre-wrap text-ink-900"><%= chunk.content %></pre>
+      </div>
+    </li>
+  <% end %>
+</ul>
