@@ -70,4 +70,11 @@
 
 .card { @apply rounded-lg bg-white/70 backdrop-blur shadow border border-white/40; }
 .nav-link { @apply text-white/90 hover:text-white; }
-.pill { @apply inline-block px-2 py-0.5 rounded-full text-xs bg-white/20 text-white; }
+ .pill { @apply inline-block px-2 py-0.5 rounded-full text-xs bg-white/20 text-white; }
+
+/* Form controls */
+.field-label { @apply block mb-1 text-ink-900 font-medium; }
+.input { @apply w-full rounded-md px-3 py-2 bg-white/90 text-ink-900 placeholder:opacity-60 border border-surf-300 focus:outline-none focus:ring-2 focus:ring-surf-400 focus:border-surf-500; }
+.textarea { @apply w-full rounded-md px-3 py-2 bg-white/90 text-ink-900 border border-surf-300 focus:outline-none focus:ring-2 focus:ring-surf-400 focus:border-surf-500; }
+.select { @apply w-full rounded-md px-3 py-2 bg-white/90 text-ink-900 border border-surf-300 focus:outline-none focus:ring-2 focus:ring-surf-400 focus:border-surf-500; }
+.file { @apply block w-full rounded-md px-3 py-2 bg-white/90 text-ink-900 border border-surf-300 focus:outline-none focus:ring-2 focus:ring-surf-400 focus:border-surf-500; }

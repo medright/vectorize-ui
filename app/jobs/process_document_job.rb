@@ -58,6 +58,15 @@ class ProcessDocumentJob < ApplicationJob
         commit_sha = IO.popen(["git", "-C", dir, "rev-parse", "HEAD"]).read.strip rescue nil
         broadcast_status(document, "Collecting files…")
         files = RepoWalker.collect_files(dir, max_total_tokens: 2_000_000)
+        # Save a simple filetree for the document
+        begin
+          tree_entries = files.map do |f|
+            { path: f[:path], language: f[:language], bytes: f[:content].to_s.bytesize, lines: f[:content].to_s.lines.count }
+          end
+          document.update_column(:files_tree, tree_entries)
+        rescue => e
+          Rails.logger.warn("Failed to update files_tree for document #{document.id}: #{e.message}")
+        end
         broadcast_status(document, "Chunking #{files.size} files…")
         # Token-aware chunking per file
         files.each do |f|
@@ -94,6 +103,8 @@ class ProcessDocumentJob < ApplicationJob
       raise "Embedding returned no vectors or mismatched count (texts=#{texts.length}, vectors=#{vectors&.length || 0})"
     end
 
+    # Phase 1: create chunk rows inside a transaction
+    created_ids = []
     ApplicationRecord.transaction do
       texts.zip(vectors).each_with_index do |(content, vec), idx|
         next if content.blank? || vec.blank?
@@ -112,14 +123,32 @@ class ProcessDocumentJob < ApplicationJob
           repo_url: meta[:repo_url]
         }
         begin
-          document.chunks.create!(attrs)
+          chunk = document.chunks.create!(attrs)
+          created_ids << chunk.id
         rescue ActiveRecord::RecordNotUnique
-          # idempotent
+          # idempotent; find existing id to keep alignment best-effort
+          existing = document.chunks.find_by(checksum: attrs[:checksum], model: attrs[:model], dims: attrs[:dims], commit_sha: attrs[:commit_sha])
+          created_ids << existing.id if existing
         end
       end
-      # Update vectors via raw SQL for performance
-      document.chunks.order(:created_at).limit(vectors.length).each_with_index do |chunk, idx|
-        Embedding::PgVectorWriter.update_vector!(chunk.id, vectors[idx])
+    end
+
+    # Phase 2: validate vector dims and update row-by-row outside the transaction
+    valid_pairs = []
+    created_ids.each_with_index do |cid, idx|
+      vec = vectors[idx]
+      if cid.present? && vec.is_a?(Array) && vec.length == dims
+        valid_pairs << [cid, vec]
+      else
+        Rails.logger.error("Skipping vector write: invalid vector for chunk #{cid.inspect} (idx #{idx}). got=#{vec&.length || 'nil'} expected=#{dims}")
+      end
+    end
+
+    valid_pairs.each do |cid, vec|
+      begin
+        Embedding::PgVectorWriter.update_vector!(cid, vec)
+      rescue => e
+        Rails.logger.error("Failed to write vector for chunk #{cid}: #{e.class} #{e.message}")
       end
     end
 

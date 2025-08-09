@@ -8,3 +8,27 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+/* Utilities for chunk UI */
+.line-numbers-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3rem;
+  background: rgba(0,0,0,0.03);
+  border-right: 1px solid rgba(0,0,0,0.08);
+  color: rgba(0,0,0,0.5);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.25rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.line-numbers-overlay .line-number {
+  height: 1.25rem;
+}
+.show-line-numbers {
+  padding-left: 3.5rem !important;
+}

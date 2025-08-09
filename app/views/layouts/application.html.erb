@@ -36,6 +36,7 @@
           <nav class="flex items-center gap-4">
             <%= link_to "Home", root_path, class: "nav-link" %>
             <% if defined?(@vector_store) && @vector_store.present? && @vector_store.persisted? %>
+              <%= link_to "Store", vector_store_path(@vector_store), class: "nav-link" %>
               <%= link_to "Search", search_vector_store_path(@vector_store, q: params[:q], page: params[:page]), class: "nav-link" %>
             <% end %>
           </nav>
@@ -52,6 +53,10 @@
       <% end %>
       <div class="card">
         <div class="p-4">
+          <div class="flex items-center justify-end gap-2 mb-3">
+            <button type="button" class="btn-ghost text-xs" data-wrap-toggle>Raw Text</button>
+            <button type="button" class="btn-ghost text-xs" data-line-toggle>Show Lines</button>
+          </div>
           <%= yield %>
         </div>
       </div>

@@ -1,7 +1,19 @@
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
-  <h1 class="text-xl font-bold">Document: <%= @document.title.presence || @document.id %></h1>
-  <p class="text-sm text-ink-100/80">Type: <%= @document.source_type %></p>
+<div class="mb-2 text-sm flex items-center gap-2">
+  <%= link_to "Store", vector_store_path(@document.vector_store), class: "nav-link" %>
+  <span class="text-ink-100/60">›</span>
+  <%= link_to (@document.title.presence || @document.id), vector_store_document_path(@document.vector_store, @document), class: "nav-link" %>
+  <% if @selected_path.present? %>
+    <% parts = @selected_path.split("/") %>
+    <% parts.each_with_index do |part, i| %>
+      <span class="text-ink-100/60">›</span>
+      <% partial_path = parts[0..i].join('/') %>
+      <%= link_to part, vector_store_document_path(@document.vector_store, @document, path: partial_path), class: "nav-link font-mono" %>
+    <% end %>
+  <% end %>
 </div>
+
+<h1 class="text-xl font-bold mb-1">Document: <%= @document.title.presence || @document.id %></h1>
+<p class="text-sm text-ink-100/70 mb-2">Type: <%= @document.source_type %></p>
 
 <%= turbo_stream_from "document_#{@document.id}" %>
 <div id="document_<%= @document.id %>_status" class="mb-4 card">
@@ -32,12 +44,78 @@
   <% end %>
 </div>
 
+<% if @document.source_type == "repo" && @document.respond_to?(:files_tree) && @document.files_tree.present? %>
+  <h2 class="text-lg font-semibold mb-2">Repository Files</h2>
+  <div class="card mb-4">
+    <div class="p-3 text-ink-900">
+      <%# Build directory tree in Ruby for simple collapsible UI %>
+      <% tree = {} %>
+      <% @document.files_tree.each do |f| %>
+        <% path = (f["path"] || f[:path]).to_s %>
+        <% parts = path.split("/") %>
+        <% cursor = tree %>
+        <% parts.each_with_index do |part, i| %>
+          <% if i == parts.length - 1 %>
+            <% (cursor[:files] ||= []) << f %>
+          <% else %>
+            <% cursor[:dirs] ||= {} %>
+            <% cursor = (cursor[:dirs][part] ||= {}) %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%# Recursive renderer %>
+      <% def render_dir(name, node, base, doc) %>
+        <details class="pl-2">
+          <summary class="cursor-pointer select-none hover:underline"><span class="font-mono"><%= name %></span></summary>
+          <% (node[:files] || []).each do |f| %>
+            <% p = (f["path"] || f[:path]) %>
+            <div class="pl-4 py-0.5 flex items-center justify-between">
+              <%= link_to (File.basename(p)), vector_store_document_path(doc.vector_store, doc, path: p), class: "underline" %>
+              <span class="text-ink-900/70 text-xs"><%= (f["language"] || f[:language] || "") %> • <%= (f["lines"] || f[:lines] || 0) %> lines</span>
+            </div>
+          <% end %>
+          <% (node[:dirs] || {}).each do |child_name, child_node| %>
+            <%= render_dir(child_name, child_node, base + "/" + child_name, doc) %>
+          <% end %>
+        </details>
+      <% end %>
+
+      <% # Top-level files %>
+      <% top = tree %>
+      <% (top[:files] || []).each do |f| %>
+        <% p = (f["path"] || f[:path]) %>
+        <div class="py-0.5 flex items-center justify-between">
+          <%= link_to (File.basename(p)), vector_store_document_path(@document.vector_store, @document, path: p), class: "underline" %>
+          <span class="text-ink-900/70 text-xs"><%= (f["language"] || f[:language] || "") %> • <%= (f["lines"] || f[:lines] || 0) %> lines</span>
+        </div>
+      <% end %>
+      <% (top[:dirs] || {}).each do |name, node| %>
+        <%= render_dir(name, node, name, @document) %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @selected_path.present? %>
+  <div class="mb-2 text-sm text-ink-100/80 flex items-center gap-2">
+    <span>Current path:</span>
+    <code class="px-2 py-0.5 rounded bg-white/10 text-ink-50 font-mono"><%= @selected_path %></code>
+    <%= link_to "Clear", vector_store_document_path(@document.vector_store, @document), class: "nav-link" %>
+  </div>
+<% end %>
 <h2 class="text-lg font-semibold mb-2">Chunks</h2>
-<ul class="grid gap-3">
+<ul class="grid gap-3 sm:grid-cols-2">
   <% @chunks.each do |chunk| %>
     <li class="card">
-      <div class="p-3">
-        <pre class="whitespace-pre-wrap text-ink-900"><%= chunk.content %></pre>
+      <div class="p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" class="btn-secondary text-xs" data-expand-toggle>Expand</button>
+          <button type="button" class="btn-secondary text-xs" data-copy-content>Copy</button>
+        </div>
+        <pre class="w-full block whitespace-pre-wrap break-words font-mono text-xs text-ink-900 bg-white/90 border border-black/10 rounded p-3 max-h-80 overflow-y-auto overflow-x-auto" data-chunk-content data-chunk-expandable>
+<%= chunk.content %>
+</pre>
       </div>
     </li>
   <% end %>

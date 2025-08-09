@@ -1,4 +1,9 @@
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+<div class="flex flex-col gap-1 mb-2">
+  <div class="text-sm flex items-center gap-2">
+    <%= link_to "Store", vector_store_path(@vector_store), class: "nav-link" %>
+    <span class="text-ink-100/60">›</span>
+    <span class="text-ink-100/90">Search</span>
+  </div>
   <h1 class="text-2xl font-bold">Search <%= @vector_store.name %></h1>
 </div>
 
@@ -15,13 +20,17 @@
 
 <% if @query.present? %>
   <h2 class="text-lg font-semibold mt-2">Results for “<%= @query %>” (page <%= @page %>)</h2>
-  <ul class="mt-3 grid gap-3">
+  <ul class="mt-3 grid gap-3 sm:grid-cols-2">
     <% @results.each do |chunk| %>
       <li class="card">
-        <div class="p-4">
-          <pre class="whitespace-pre-wrap text-ink-900"><%= chunk.content %></pre>
-        </div>
-      </li>
+        <div class="p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" class="btn-secondary text-xs" data-expand-toggle>Expand</button>
+            <button type="button" class="btn-secondary text-xs" data-copy-content>Copy</button>
+          </div>
+          <pre class="w-full block whitespace-pre-wrap break-words font-mono text-xs text-ink-900 bg-white/90 border border-black/10 rounded p-3 max-h-80 overflow-y-auto overflow-x-auto" data-chunk-content data-chunk-expandable>
+<%= chunk.content %>
+</pre>
     <% end %>
   </ul>
   <div class="mt-4 flex gap-3">

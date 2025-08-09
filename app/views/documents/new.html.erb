@@ -4,27 +4,27 @@
   <div class="p-4">
     <%= form_with model: [@vector_store, @document], html: { multipart: true } do |f| %>
       <div class="mb-3">
-        <%= f.label :title, class: "block mb-1" %>
-        <%= f.text_field :title, class: "w-full rounded px-3 py-2 text-ink-900" %>
+        <%= f.label :title, class: "field-label" %>
+        <%= f.text_field :title, class: "input" %>
       </div>
       <div class="mb-3">
-        <%= f.label :notes, class: "block mb-1" %>
-        <%= f.rich_text_area :notes, class: "bg-white" %>
+        <%= f.label :notes, class: "field-label" %>
+        <%= f.rich_text_area :notes, class: "bg-white/95 border border-surf-300 rounded-md" %>
       </div>
 
       <div class="mb-4 p-3 rounded border border-white/40 bg-white/60">
         <p class="font-semibold text-ink-900">Upload files</p>
-        <input type="file" name="document[files][]" multiple class="mt-1" />
+        <input type="file" name="document[files][]" multiple class="file mt-1" />
       </div>
 
       <div class="mb-4 p-3 rounded border border-white/40 bg-white/60">
         <p class="font-semibold text-ink-900">Or upload a ZIP archive</p>
-        <input type="file" name="document[zip]" accept=".zip" class="mt-1" />
+        <input type="file" name="document[zip]" accept=".zip" class="file mt-1" />
       </div>
 
       <div class="mb-4 p-3 rounded border border-white/40 bg-white/60">
         <p class="font-semibold text-ink-900">Or provide a Git repo URL</p>
-        <input type="url" name="document[repo_url]" placeholder="https://github.com/user/repo.git" class="w-full rounded px-3 py-2 text-ink-900" />
+        <input type="url" name="document[repo_url]" placeholder="https://github.com/user/repo.git" class="input" />
       </div>
 
       <%= f.submit "Queue Processing", class: "btn-primary" %>

@@ -4,16 +4,16 @@
   <div class="p-4">
     <%= form_with model: @vector_store do |f| %>
       <div class="mb-3">
-        <%= f.label :name, class: "block mb-1" %>
-        <%= f.text_field :name, class: "w-full rounded px-3 py-2 text-ink-900" %>
+        <%= f.label :name, class: "field-label" %>
+        <%= f.text_field :name, class: "input" %>
       </div>
       <div class="mb-3">
-        <%= f.label :description, class: "block mb-1" %>
-        <%= f.text_area :description, rows: 3, class: "w-full rounded px-3 py-2 text-ink-900" %>
+        <%= f.label :description, class: "field-label" %>
+        <%= f.text_area :description, rows: 3, class: "textarea" %>
       </div>
       <div class="mb-3">
-        <%= f.label :embedding_dimensions, class: "block mb-1" %>
-        <%= f.number_field :embedding_dimensions, value: 1536, class: "w-full rounded px-3 py-2 text-ink-900" %>
+        <%= f.label :embedding_dimensions, class: "field-label" %>
+        <%= f.number_field :embedding_dimensions, value: 1536, class: "input" %>
       </div>
       <%= f.submit "Create", class: "btn-primary" %>
     <% end %>
