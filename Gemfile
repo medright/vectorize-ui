@@ -52,7 +52,7 @@ group :development do
   gem "web-console"
 end
 
-gem "openai", "~> 0.16.0"
+gem "openai", "~> 0.26.0"
 gem "pgvector", "~> 0.3.2"
 gem "turbo-rails", "~> 2.0"
 
