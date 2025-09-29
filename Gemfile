@@ -58,7 +58,7 @@ gem "turbo-rails", "~> 2.0"
 
 gem "importmap-rails", "~> 2.2"
 
-gem "rubyzip", "~> 3.0"
+gem "rubyzip", "~> 3.1"
 
 gem "dotenv-rails", "~> 3.1"
 
