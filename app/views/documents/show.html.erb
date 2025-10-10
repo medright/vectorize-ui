@@ -6,7 +6,7 @@
     <% parts = @selected_path.split("/") %>
     <% parts.each_with_index do |part, i| %>
       <span class="text-ink-100/60">›</span>
-      <% partial_path = parts[0..i].join('/') %>
+      <% partial_path = parts[0..i].join("/") %>
       <%= link_to part, vector_store_document_path(@document.vector_store, @document, path: partial_path), class: "nav-link font-mono" %>
     <% end %>
   <% end %>
@@ -14,6 +14,16 @@
 
 <h1 class="text-xl font-bold mb-1">Document: <%= @document.title.presence || @document.id %></h1>
 <p class="text-sm text-ink-100/70 mb-2">Type: <%= @document.source_type %></p>
+<% if @document.source_type == "repo" %>
+  <div class="text-xs text-ink-100/60 mb-3 space-y-1">
+    <% if @document.source_ref.present? %>
+      <div>Source: <%= link_to @document.source_ref, @document.source_ref, class: "underline break-all" %></div>
+    <% end %>
+    <% if @document.last_processed_commit.present? %>
+      <div>Last indexed commit: <code class="px-1 py-0.5 bg-white/10 rounded font-mono"><%= @document.last_processed_commit %></code></div>
+    <% end %>
+  </div>
+<% end %>
 
 <%= turbo_stream_from "document_#{@document.id}" %>
 <div id="document_<%= @document.id %>_status" class="mb-4 card">
