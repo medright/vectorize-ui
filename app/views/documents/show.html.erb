@@ -6,7 +6,7 @@
     <% parts = @selected_path.split("/") %>
     <% parts.each_with_index do |part, i| %>
       <span class="text-ink-100/60">›</span>
-      <% partial_path = parts[0..i].join('/') %>
+      <% partial_path = parts[0..i].join("/") %>
       <%= link_to part, vector_store_document_path(@document.vector_store, @document, path: partial_path), class: "nav-link font-mono" %>
     <% end %>
   <% end %>

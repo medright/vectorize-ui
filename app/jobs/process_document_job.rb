@@ -10,7 +10,9 @@ class ProcessDocumentJob < ApplicationJob
       Turbo::StreamsChannel.broadcast_replace_to(
         "document_#{document.id}",
         target: "document_#{document.id}_status",
-        html: ApplicationController.render(inline: "\u003cdiv class='p-2 bg-yellow-50 border rounded'\u003e#{ERB::Util.html_escape(message)}\u003c/div\u003e")
+        html: ApplicationController.render(
+          inline: "\u003cdiv class=\"p-2 bg-yellow-50 border rounded\"\u003e#{ERB::Util.html_escape(message)}\u003c/div\u003e"
+        )
       )
     end
 
@@ -60,7 +62,11 @@ class ProcessDocumentJob < ApplicationJob
         clone_success = system("git", "clone", "--depth", "1", repo_url, dir)
         raise "Failed to clone repository #{repo_url}" unless clone_success
 
-        commit_sha = IO.popen(["git", "-C", dir, "rev-parse", "HEAD"]).read.strip rescue nil
+        commit_sha = begin
+          IO.popen(["git", "-C", dir, "rev-parse", "HEAD"]).read.strip
+        rescue StandardError
+          nil
+        end
         raise "Unable to determine repository commit for #{repo_url}" if commit_sha.blank?
 
         existing_tree = Array(document.files_tree)
@@ -80,11 +86,15 @@ class ProcessDocumentJob < ApplicationJob
               has_commit = system("git", "-C", dir, "cat-file", "-e", "#{previous_commit}^{commit}")
             end
             unless has_commit
-              Rails.logger.warn("Previous commit #{previous_commit} unavailable for document #{document.id}; falling back to full reindex")
+              Rails.logger.warn(
+                "Previous commit #{previous_commit} unavailable for document #{document.id}; falling back to full reindex"
+              )
               previous_commit = nil
             end
-          rescue => e
-            Rails.logger.warn("Failed to ensure previous commit #{previous_commit} for document #{document.id}: #{e.message}")
+          rescue StandardError => e
+            Rails.logger.warn(
+              "Failed to ensure previous commit #{previous_commit} for document #{document.id}: #{e.message}"
+            )
             previous_commit = nil
           end
         end
@@ -113,7 +123,9 @@ class ProcessDocumentJob < ApplicationJob
               end
             end
           else
-            Rails.logger.warn("git diff failed for document #{document.id} between #{previous_commit} and #{commit_sha}; performing full reindex")
+            Rails.logger.warn(
+              "git diff failed for document #{document.id} between #{previous_commit} and #{commit_sha}; performing full reindex"
+            )
             previous_commit = nil
           end
         end
@@ -152,15 +164,20 @@ class ProcessDocumentJob < ApplicationJob
 
         begin
           document.update_column(:files_tree, tree_map.values.sort_by { |entry| entry["path"] })
-        rescue => e
+        rescue StandardError => e
           Rails.logger.warn("Failed to update files_tree for document #{document.id}: #{e.message}")
         end
 
         if files.blank?
           cleanup_ids = (stale_chunk_ids + deleted_chunk_ids).uniq
           document.chunks.where(id: cleanup_ids).delete_all if cleanup_ids.any?
-          document.update!(status: :succeeded, progress: 100, finished_at: Time.current, last_processed_commit: commit_sha)
-          broadcast_status(document, "Repository already in sync with commit #{commit_sha[0,7]}.")
+          document.update!(
+            status: :succeeded,
+            progress: 100,
+            finished_at: Time.current,
+            last_processed_commit: commit_sha
+          )
+          broadcast_status(document, "Repository already in sync with commit #{commit_sha[0, 7]}.")
           return
         end
 
@@ -182,7 +199,14 @@ class ProcessDocumentJob < ApplicationJob
             end_line = cursor + len
             cursor = end_line
             texts << piece
-            file_meta << { path: f[:path], language: f[:language], start_line: start_line, end_line: end_line, commit_sha: commit_sha, repo_url: repo_url }
+            file_meta << {
+              path: f[:path],
+              language: f[:language],
+              start_line: start_line,
+              end_line: end_line,
+              commit_sha: commit_sha,
+              repo_url: repo_url
+            }
           end
         end
       end
@@ -222,7 +246,12 @@ class ProcessDocumentJob < ApplicationJob
           created_ids << chunk.id
         rescue ActiveRecord::RecordNotUnique
           # idempotent; find existing id to keep alignment best-effort
-          existing = document.chunks.find_by(checksum: attrs[:checksum], model: attrs[:model], dims: attrs[:dims], commit_sha: attrs[:commit_sha])
+          existing = document.chunks.find_by(
+            checksum: attrs[:checksum],
+            model: attrs[:model],
+            dims: attrs[:dims],
+            commit_sha: attrs[:commit_sha]
+          )
           created_ids << existing.id if existing
         end
       end
@@ -235,14 +264,16 @@ class ProcessDocumentJob < ApplicationJob
       if cid.present? && vec.is_a?(Array) && vec.length == dims
         valid_pairs << [cid, vec]
       else
-        Rails.logger.error("Skipping vector write: invalid vector for chunk #{cid.inspect} (idx #{idx}). got=#{vec&.length || 'nil'} expected=#{dims}")
+        Rails.logger.error(
+          "Skipping vector write: invalid vector for chunk #{cid.inspect} (idx #{idx}). got=#{vec&.length || "nil"} expected=#{dims}"
+        )
       end
     end
 
     valid_pairs.each do |cid, vec|
       begin
         Embedding::PgVectorWriter.update_vector!(cid, vec)
-      rescue => e
+      rescue StandardError => e
         Rails.logger.error("Failed to write vector for chunk #{cid}: #{e.class} #{e.message}")
       end
     end
@@ -257,15 +288,15 @@ class ProcessDocumentJob < ApplicationJob
       success_attrs = { status: :succeeded, progress: 100, finished_at: Time.current }
       success_attrs[:last_processed_commit] = commit_sha if commit_sha.present?
       document.update!(**success_attrs)
-    rescue
+    rescue StandardError
       # ignore update failures
     end
     broadcast_status(document, "Completed processing: #{vectors.size} vectors saved.")
-  rescue => e
+  rescue StandardError => e
     # mark failure and surface error
     begin
       document.update!(status: :failed, finished_at: Time.current, last_error: "#{e.class}: #{e.message}")
-    rescue
+    rescue StandardError
       # ignore secondary failures
     end
     broadcast_status(document, "Processing failed: #{e.class} #{e.message}")

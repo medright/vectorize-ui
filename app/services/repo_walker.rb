@@ -1,6 +1,6 @@
 class RepoWalker
-  TEXT_EXTS = %w[.md .txt .rb .py .js .ts .tsx .json .yml .yaml .xml .html .css .scss .go .java .kt .rs .c .h .cpp .hpp .m .swift .sh .sql .toml .ini .cfg]
-  IGNORE_DIRS = %w[.git node_modules vendor .venv .mypy_cache .pytest_cache build dist target .next .turbo]
+  TEXT_EXTS = %w[ .md .txt .rb .py .js .ts .tsx .json .yml .yaml .xml .html .css .scss .go .java .kt .rs .c .h .cpp .hpp .m .swift .sh .sql .toml .ini .cfg ]
+  IGNORE_DIRS = %w[ .git node_modules vendor .venv .mypy_cache .pytest_cache build dist target .next .turbo ]
   MAX_FILE_SIZE = 1024 * 1024 # 1MB per file
 
   def self.textual_path?(path)
