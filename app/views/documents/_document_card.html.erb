@@ -1,0 +1,9 @@
+<li class="card" id="document_<%= doc.id %>">
+  <div class="p-4 flex flex-col gap-2">
+    <%= link_to (doc.title.presence || "Untitled"), vector_store_document_path(vector_store, doc), class: "font-bold text-ink-900 hover:text-surf-700 text-lg" %>
+    <span class="text-sm text-ink-900"><strong>Type:</strong> <%= doc.source_type %></span>
+    <div>
+      <%= link_to "View", vector_store_document_path(vector_store, doc), class: "btn-secondary" %>
+    </div>
+  </div>
+</li>

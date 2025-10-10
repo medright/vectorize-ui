@@ -52,6 +52,14 @@ class DocumentsController < ApplicationController
       # Attach zip if present
       @document.file.attach(zip_file) if zip_file.present?
 
+      # Broadcast the new document to the vector store's documents list
+      Turbo::StreamsChannel.broadcast_prepend_to(
+        "vector_store_#{@vector_store.id}_documents",
+        target: "documents_list",
+        partial: "documents/document_card",
+        locals: { doc: @document, vector_store: @vector_store }
+      )
+
       ProcessDocumentJob.perform_later(@document.id)
       redirect_to vector_store_path(@vector_store), notice: "Document queued for processing"
     else

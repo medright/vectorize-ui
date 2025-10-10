@@ -68,9 +68,9 @@
 .btn-secondary { @apply inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium shadow-sm transition-colors bg-jungle-700 hover:bg-jungle-800 text-white; }
 .btn-ghost { @apply inline-flex items-center gap-2 px-4 py-2 rounded-md font-medium shadow-sm transition-colors bg-white/10 hover:bg-white/20 text-white; }
 
-.card { @apply rounded-lg bg-white/70 backdrop-blur shadow border border-white/40; }
-.nav-link { @apply text-white/90 hover:text-white; }
- .pill { @apply inline-block px-2 py-0.5 rounded-full text-xs bg-white/20 text-white; }
+.card { @apply rounded-lg bg-white/95 backdrop-blur shadow border border-white/40; }
+.nav-link { @apply text-white hover:text-surf-200 font-medium; }
+ .pill { @apply inline-block px-2 py-0.5 rounded-full text-xs bg-white/30 text-white font-semibold; }
 
 /* Form controls */
 .field-label { @apply block mb-1 text-ink-900 font-medium; }

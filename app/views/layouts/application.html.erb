@@ -14,7 +14,7 @@
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon-new.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
@@ -54,8 +54,8 @@
       <div class="card">
         <div class="p-4">
           <div class="flex items-center justify-end gap-2 mb-3">
-            <button type="button" class="btn-ghost text-xs" data-wrap-toggle>Raw Text</button>
-            <button type="button" class="btn-ghost text-xs" data-line-toggle>Show Lines</button>
+            <button type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold bg-surf-600 hover:bg-surf-700 text-white shadow-sm transition-colors" data-wrap-toggle>Raw Text</button>
+            <button type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold bg-jungle-600 hover:bg-jungle-700 text-white shadow-sm transition-colors" data-line-toggle>Show Lines</button>
           </div>
           <%= yield %>
         </div>

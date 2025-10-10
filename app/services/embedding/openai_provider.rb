@@ -126,12 +126,17 @@ module Embedding
       # Ensure float array and build pgvector text literal '[f1,f2,...]'
       arr = vector.map { |v| v.to_f }
       vec_literal = "[#{arr.join(',')}]"
-      conn = ActiveRecord::Base.connection
-      quoted_vec = conn.quote(vec_literal)
-      quoted_id = conn.quote(chunk_id)
-      # Cast to pgvector explicitly
-      sql = "UPDATE chunks SET vector = #{quoted_vec}::vector WHERE id = #{quoted_id}"
-      conn.execute(sql)
+      
+      # Use a new connection to avoid transaction state issues
+      ActiveRecord::Base.connection_pool.with_connection do |conn|
+        # Ensure we're not in a failed transaction state
+        conn.clear_query_cache
+        quoted_vec = conn.quote(vec_literal)
+        quoted_id = conn.quote(chunk_id)
+        # Cast to pgvector explicitly
+        sql = "UPDATE chunks SET vector = #{quoted_vec}::vector WHERE id = #{quoted_id}"
+        conn.execute(sql)
+      end
     end
   end
 end

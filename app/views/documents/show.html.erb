@@ -1,26 +1,26 @@
 <div class="mb-2 text-sm flex items-center gap-2">
-  <%= link_to "Store", vector_store_path(@document.vector_store), class: "nav-link" %>
-  <span class="text-ink-100/60">›</span>
-  <%= link_to (@document.title.presence || @document.id), vector_store_document_path(@document.vector_store, @document), class: "nav-link" %>
+  <%= link_to "Store", vector_store_path(@document.vector_store), class: "text-surf-700 hover:text-surf-800 font-semibold underline" %>
+  <span class="text-ink-900/70">›</span>
+  <%= link_to (@document.title.presence || @document.id), vector_store_document_path(@document.vector_store, @document), class: "text-surf-700 hover:text-surf-800 font-semibold underline" %>
   <% if @selected_path.present? %>
     <% parts = @selected_path.split("/") %>
     <% parts.each_with_index do |part, i| %>
-      <span class="text-ink-100/60">›</span>
+      <span class="text-ink-900/70">›</span>
       <% partial_path = parts[0..i].join("/") %>
-      <%= link_to part, vector_store_document_path(@document.vector_store, @document, path: partial_path), class: "nav-link font-mono" %>
+      <%= link_to part, vector_store_document_path(@document.vector_store, @document, path: partial_path), class: "text-surf-700 hover:text-surf-800 font-semibold underline font-mono" %>
     <% end %>
   <% end %>
 </div>
 
-<h1 class="text-xl font-bold mb-1">Document: <%= @document.title.presence || @document.id %></h1>
-<p class="text-sm text-ink-100/70 mb-2">Type: <%= @document.source_type %></p>
+<h1 class="text-xl font-bold mb-1 text-ink-900">Document: <%= @document.title.presence || @document.id %></h1>
+<p class="text-sm text-ink-900/80 mb-2">Type: <%= @document.source_type %></p>
 <% if @document.source_type == "repo" %>
-  <div class="text-xs text-ink-100/60 mb-3 space-y-1">
+  <div class="text-sm text-ink-900 mb-3 space-y-1">
     <% if @document.source_ref.present? %>
-      <div>Source: <%= link_to @document.source_ref, @document.source_ref, class: "underline break-all" %></div>
+      <div><strong>Source:</strong> <%= link_to @document.source_ref, @document.source_ref, class: "underline break-all text-surf-700 hover:text-surf-800 font-medium" %></div>
     <% end %>
     <% if @document.last_processed_commit.present? %>
-      <div>Last indexed commit: <code class="px-1 py-0.5 bg-white/10 rounded font-mono"><%= @document.last_processed_commit %></code></div>
+      <div><strong>Last indexed commit:</strong> <code class="px-1 py-0.5 bg-surf-100 rounded font-mono text-ink-900"><%= @document.last_processed_commit %></code></div>
     <% end %>
   </div>
 <% end %>
@@ -55,7 +55,7 @@
 </div>
 
 <% if @document.source_type == "repo" && @document.respond_to?(:files_tree) && @document.files_tree.present? %>
-  <h2 class="text-lg font-semibold mb-2">Repository Files</h2>
+  <h2 class="text-lg font-bold mb-2 text-ink-900">Repository Files</h2>
   <div class="card mb-4">
     <div class="p-3 text-ink-900">
       <%# Build directory tree in Ruby for simple collapsible UI %>
@@ -77,11 +77,11 @@
       <%# Recursive renderer %>
       <% def render_dir(name, node, base, doc) %>
         <details class="pl-2">
-          <summary class="cursor-pointer select-none hover:underline"><span class="font-mono"><%= name %></span></summary>
+          <summary class="cursor-pointer select-none hover:underline font-semibold text-ink-900"><span class="font-mono"><%= name %></span></summary>
           <% (node[:files] || []).each do |f| %>
             <% p = (f["path"] || f[:path]) %>
             <div class="pl-4 py-0.5 flex items-center justify-between">
-              <%= link_to (File.basename(p)), vector_store_document_path(doc.vector_store, doc, path: p), class: "underline" %>
+              <%= link_to (File.basename(p)), vector_store_document_path(doc.vector_store, doc, path: p), class: "underline text-surf-700 hover:text-surf-800 font-medium" %>
               <span class="text-ink-900/70 text-xs"><%= (f["language"] || f[:language] || "") %> • <%= (f["lines"] || f[:lines] || 0) %> lines</span>
             </div>
           <% end %>
@@ -96,7 +96,7 @@
       <% (top[:files] || []).each do |f| %>
         <% p = (f["path"] || f[:path]) %>
         <div class="py-0.5 flex items-center justify-between">
-          <%= link_to (File.basename(p)), vector_store_document_path(@document.vector_store, @document, path: p), class: "underline" %>
+          <%= link_to (File.basename(p)), vector_store_document_path(@document.vector_store, @document, path: p), class: "underline text-surf-700 hover:text-surf-800 font-medium" %>
           <span class="text-ink-900/70 text-xs"><%= (f["language"] || f[:language] || "") %> • <%= (f["lines"] || f[:lines] || 0) %> lines</span>
         </div>
       <% end %>
@@ -108,13 +108,13 @@
 <% end %>
 
 <% if @selected_path.present? %>
-  <div class="mb-2 text-sm text-ink-100/80 flex items-center gap-2">
-    <span>Current path:</span>
-    <code class="px-2 py-0.5 rounded bg-white/10 text-ink-50 font-mono"><%= @selected_path %></code>
-    <%= link_to "Clear", vector_store_document_path(@document.vector_store, @document), class: "nav-link" %>
+  <div class="mb-2 text-sm text-ink-900 flex items-center gap-2">
+    <span><strong>Current path:</strong></span>
+    <code class="px-2 py-0.5 rounded bg-surf-100 text-ink-900 font-mono font-semibold"><%= @selected_path %></code>
+    <%= link_to "Clear", vector_store_document_path(@document.vector_store, @document), class: "text-surf-700 hover:text-surf-800 font-semibold underline" %>
   </div>
 <% end %>
-<h2 class="text-lg font-semibold mb-2">Chunks</h2>
+<h2 class="text-lg font-bold mb-2 text-ink-900">Chunks</h2>
 <ul class="grid gap-3 sm:grid-cols-2">
   <% @chunks.each do |chunk| %>
     <li class="card">

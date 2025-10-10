@@ -222,42 +222,43 @@ class ProcessDocumentJob < ApplicationJob
       raise "Embedding returned no vectors or mismatched count (texts=#{texts.length}, vectors=#{vectors&.length || 0})"
     end
 
-    # Phase 1: create chunk rows inside a transaction
+    # Phase 1: create chunk rows (without vectors initially)
     created_ids = []
-    ApplicationRecord.transaction do
-      texts.zip(vectors).each_with_index do |(content, vec), idx|
-        next if content.blank? || vec.blank?
-        meta = file_meta[idx] || {}
-        attrs = {
-          content: content,
-          token_count: content.length,
-          checksum: Digest::SHA256.hexdigest(content),
-          path: meta[:path],
-          language: meta[:language],
-          start_line: meta[:start_line],
-          end_line: meta[:end_line],
-          model: ENV.fetch("OPENAI_EMBED_MODEL", "text-embedding-3-small"),
-          dims: dims,
-          commit_sha: meta[:commit_sha],
-          repo_url: meta[:repo_url]
-        }
-        begin
-          chunk = document.chunks.create!(attrs)
-          created_ids << chunk.id
-        rescue ActiveRecord::RecordNotUnique
-          # idempotent; find existing id to keep alignment best-effort
-          existing = document.chunks.find_by(
-            checksum: attrs[:checksum],
-            model: attrs[:model],
-            dims: attrs[:dims],
-            commit_sha: attrs[:commit_sha]
-          )
-          created_ids << existing.id if existing
-        end
+    texts.zip(vectors).each_with_index do |(content, vec), idx|
+      next if content.blank? || vec.blank?
+      meta = file_meta[idx] || {}
+      attrs = {
+        content: content,
+        token_count: content.length,
+        checksum: Digest::SHA256.hexdigest(content),
+        path: meta[:path],
+        language: meta[:language],
+        start_line: meta[:start_line],
+        end_line: meta[:end_line],
+        model: ENV.fetch("OPENAI_EMBED_MODEL", "text-embedding-3-small"),
+        dims: dims,
+        commit_sha: meta[:commit_sha],
+        repo_url: meta[:repo_url]
+      }
+      begin
+        chunk = document.chunks.create!(attrs)
+        created_ids << chunk.id
+      rescue ActiveRecord::RecordNotUnique
+        # idempotent; find existing id to keep alignment best-effort
+        existing = document.chunks.find_by(
+          checksum: attrs[:checksum],
+          model: attrs[:model],
+          dims: attrs[:dims],
+          commit_sha: attrs[:commit_sha]
+        )
+        created_ids << existing.id if existing
+      rescue StandardError => e
+        Rails.logger.error("Failed to create chunk: #{e.class} #{e.message}")
+        created_ids << nil
       end
     end
 
-    # Phase 2: validate vector dims and update row-by-row outside the transaction
+    # Phase 2: validate vector dims and update row-by-row
     valid_pairs = []
     created_ids.each_with_index do |cid, idx|
       vec = vectors[idx]
@@ -270,11 +271,17 @@ class ProcessDocumentJob < ApplicationJob
       end
     end
 
-    valid_pairs.each do |cid, vec|
+    broadcast_status(document, "Writing #{valid_pairs.size} vectors to database…")
+    
+    valid_pairs.each_with_index do |(cid, vec), i|
       begin
         Embedding::PgVectorWriter.update_vector!(cid, vec)
+        # Log progress every 100 vectors
+        if (i + 1) % 100 == 0
+          broadcast_status(document, "Written #{i + 1}/#{valid_pairs.size} vectors…")
+        end
       rescue StandardError => e
-        Rails.logger.error("Failed to write vector for chunk #{cid}: #{e.class} #{e.message}")
+        Rails.logger.error("Failed to write vector for chunk #{cid}: #{e.class} #{e.message}\n#{e.backtrace.first(5).join("\n")}")
       end
     end
 
