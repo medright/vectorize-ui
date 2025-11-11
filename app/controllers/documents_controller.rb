@@ -1,4 +1,4 @@
-require 'uri'
+require "uri"
 
 class DocumentsController < ApplicationController
   before_action :set_vector_store

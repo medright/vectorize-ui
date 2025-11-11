@@ -1,4 +1,4 @@
-require 'zip'
+require "zip"
 
 class ZipExtractor
   TEXT_EXTS = %w[.md .txt .rb .py .js .ts .tsx .json .yml .yaml .xml .html .css .scss .go .java .kt .rs .c .h .cpp .hpp .m .swift .sh .sql .toml .ini .cfg]

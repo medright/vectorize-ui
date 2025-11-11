@@ -135,6 +135,18 @@ rails runner "puts ActiveRecord::Base.connection.execute('SELECT * FROM pg_exten
 rails runner "puts Embedding::OpenaiProvider.embed(['test']).inspect"
 ```
 
+## Linting & Pre-commit Hooks
+
+This project runs RuboCop via [pre-commit](https://pre-commit.com) so commits fail fast when style regressions slip in. Install the runner once, then wire up the hook:
+
+```bash
+brew install pre-commit              # macOS example (alternatively use pipx or pip)
+pre-commit install                   # installs .git/hooks/pre-commit
+pre-commit run rubocop --all-files   # optional full-project lint + autocorrect
+```
+
+The hook executes `bin/rubocop --parallel --force-exclusion --autocorrect`, so it honors `.rubocop.yml`, skips excluded files, and safely fixes offenses on the files staged for commit. For more aggressive fixes, run `bin/rubocop -A` manually.
+
 ## Running the Application
 
 ### Development Mode

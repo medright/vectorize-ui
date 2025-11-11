@@ -1,0 +1,11 @@
+<li class="card">
+  <div class="p-3 flex flex-col gap-2">
+    <div class="flex items-center justify-end gap-2">
+      <button type="button" class="btn-secondary text-xs" data-expand-toggle>Expand</button>
+      <button type="button" class="btn-secondary text-xs" data-copy-content>Copy</button>
+    </div>
+    <pre class="w-full block whitespace-pre-wrap break-words font-mono text-xs text-ink-900 bg-white/90 border border-black/10 rounded p-3 max-h-80 overflow-y-auto overflow-x-auto" data-chunk-content data-chunk-expandable>
+<%= chunk.content %>
+</pre>
+  </div>
+</li>

@@ -10,7 +10,6 @@ class AddChunkMetadataAndIdempotency < ActiveRecord::Migration[8.0]
     add_column :chunks, :repo_url, :string
 
     # Unique idempotency key across document + checksum + model + dims + commit
-    add_index :chunks, [:document_id, :checksum, :model, :dims, :commit_sha], unique: true, name: "index_chunks_idem"
+    add_index :chunks, [ :document_id, :checksum, :model, :dims, :commit_sha ], unique: true, name: "index_chunks_idem"
   end
 end
-

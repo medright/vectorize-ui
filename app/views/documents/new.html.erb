@@ -9,7 +9,9 @@
       </div>
       <div class="mb-3">
         <%= f.label :notes, class: "field-label" %>
-        <%= f.rich_text_area :notes, class: "bg-white/95 border border-surf-300 rounded-md" %>
+        <div class="trix-wrapper">
+          <%= f.rich_text_area :notes %>
+        </div>
       </div>
 
       <div class="mb-4 p-3 rounded border border-white/40 bg-white/60">

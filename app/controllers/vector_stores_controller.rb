@@ -1,5 +1,5 @@
 class VectorStoresController < ApplicationController
-  before_action :set_vector_store, only: [:show, :search]
+  before_action :set_vector_store, only: [ :show, :search ]
 
   def index
     @vector_stores = VectorStore.order(created_at: :desc)
@@ -33,7 +33,7 @@ class VectorStoresController < ApplicationController
 
     if @query.present?
       dims = @vector_store.embedding_dimensions || 1536
-      embedding = Embedding::OpenaiProvider.embed([@query], dimensions: dims).first
+      embedding = Embedding::OpenaiProvider.embed([ @query ], dimensions: dims).first
       if embedding.present?
         # Run similarity search using pgvector cosine distance (<=>)
         vec_literal = "[#{embedding.join(',')}]"
@@ -48,7 +48,7 @@ class VectorStoresController < ApplicationController
         SQL
         sql = ActiveRecord::Base.send(
           :sanitize_sql_array,
-          [template, @vector_store.id, vec_literal, per_page, offset]
+          [ template, @vector_store.id, vec_literal, per_page, offset ]
         )
         @results = Chunk.find_by_sql(sql)
       end

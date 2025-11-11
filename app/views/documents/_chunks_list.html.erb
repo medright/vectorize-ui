@@ -1,0 +1,3 @@
+<ul id="document_<%= document.id %>_chunks_list" class="grid gap-3 sm:grid-cols-2">
+  <%= render partial: "documents/chunk", collection: Array.wrap(chunks), as: :chunk %>
+</ul>

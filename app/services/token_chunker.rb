@@ -59,8 +59,8 @@ class TokenChunker
     # 3) Build contextual view by adding neighbor tails/heads within a token budget
     contextual = []
     base_chunks.each_with_index do |tokens, idx|
-      prev_tail = idx > 0 ? base_chunks[idx - 1].last([@context_before, base_chunks[idx - 1].length].min) : []
-      next_head = idx < base_chunks.length - 1 ? base_chunks[idx + 1].first([@context_after, base_chunks[idx + 1].length].min) : []
+      prev_tail = idx > 0 ? base_chunks[idx - 1].last([ @context_before, base_chunks[idx - 1].length ].min) : []
+      next_head = idx < base_chunks.length - 1 ? base_chunks[idx + 1].first([ @context_after, base_chunks[idx + 1].length ].min) : []
 
       # Keep within budget: prioritize main tokens; trim context as needed
       budget = max_tokens
@@ -73,11 +73,11 @@ class TokenChunker
       if total_len > budget
         overflow = total_len - budget
         # trim after first
-        trim_after = [after.length, overflow].min
+        trim_after = [ after.length, overflow ].min
         after = after[0, after.length - trim_after]
         overflow -= trim_after
         if overflow > 0
-          trim_before = [before.length, overflow].min
+          trim_before = [ before.length, overflow ].min
           before = before[trim_before, before.length - trim_before] || []
         end
       end
@@ -95,7 +95,7 @@ class TokenChunker
 
   def split_recursive(text, seps, max_tokens)
     enc = tokenizer
-    return [text] if encode(enc, text).length <= max_tokens
+    return [ text ] if encode(enc, text).length <= max_tokens
     return window_hard(enc, encode(enc, text), max_tokens, @overlap).map { |t| decode(enc, t) } if seps.empty?
 
     sep, *rest = seps
@@ -113,7 +113,7 @@ class TokenChunker
 
   def window_hard(enc, tokens, max_tokens, overlap)
     res = []
-    step = [max_tokens - overlap, 1].max
+    step = [ max_tokens - overlap, 1 ].max
     i = 0
     while i < tokens.length
       res << (tokens[i, max_tokens] || [])
@@ -124,7 +124,7 @@ class TokenChunker
 
   def overlap_tail(tokens, overlap_tokens)
     return [] if overlap_tokens <= 0
-    tokens.last([overlap_tokens, tokens.length].min)
+    tokens.last([ overlap_tokens, tokens.length ].min)
   end
 
   def as_chunk(enc, tokens)
@@ -135,14 +135,14 @@ class TokenChunker
     # Heuristics for markdown/code vs prose
     if likely_markdown? || likely_code?
       {
-        separators: ["\n```", "\n# ", "\n## ", "\n\n", "\n"],
-        max_tokens: [@max_tokens, 1000].min, # cap to 1000 if higher
-        overlap: [@overlap, 80].min # lower overlap
+        separators: [ "\n```", "\n# ", "\n## ", "\n\n", "\n" ],
+        max_tokens: [ @max_tokens, 1000 ].min, # cap to 1000 if higher
+        overlap: [ @overlap, 80 ].min # lower overlap
       }
     else
       {
-        separators: ["\n\n", "\n", ". ", " "],
-        max_tokens: [@max_tokens, 1200].max, # raise to at least 1200 for prose
+        separators: [ "\n\n", "\n", ". ", " " ],
+        max_tokens: [ @max_tokens, 1200 ].max, # raise to at least 1200 for prose
         overlap: @overlap
       }
     end
@@ -164,7 +164,7 @@ class TokenChunker
   end
 
   def tokenizer
-    require 'tiktoken_ruby'
+    require "tiktoken_ruby"
     Tiktoken.encoding_for_model(@model)
   rescue StandardError
     nil
@@ -196,4 +196,3 @@ class TokenChunker
     out
   end
 end
-

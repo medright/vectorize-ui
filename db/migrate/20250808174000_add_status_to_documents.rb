@@ -7,4 +7,3 @@ class AddStatusToDocuments < ActiveRecord::Migration[8.0]
     add_column :documents, :last_error, :text
   end
 end
-
