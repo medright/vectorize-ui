@@ -132,7 +132,7 @@ Check that everything is configured correctly:
 rails runner "puts ActiveRecord::Base.connection.execute('SELECT * FROM pg_extension WHERE extname = \'vector\';').to_a"
 
 # Check OpenAI API connectivity (requires OPENAI_API_KEY in .env)
-rails runner "puts Embedding::OpenaiProvider.embed(['test'], dimensions: 1536).inspect"
+rails runner "puts Embedding::OpenaiProvider.embed(['test']).inspect"
 ```
 
 ## Running the Application
