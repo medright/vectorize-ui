@@ -277,8 +277,7 @@ bundle exec rake solid_queue:start
 - **ChunksController**: View individual chunks (show only)
 
 ### Services
-- **Embedding::OpenaiProvider**: OpenAI API integration for embeddings
-- **Embedding::PgVectorWriter**: Direct SQL operations for writing vector data
+- **Embedding::OpenaiProvider**: OpenAI API integration for embeddings. Includes the nested `PgVectorWriter` class for direct SQL operations for writing vector data.
 - **TokenChunker**: Advanced token-aware text chunking with semantic boundaries
 - **Chunker**: Simple character-based chunking (fallback)
 - **RepoWalker**: Git repository file collection with filtering
