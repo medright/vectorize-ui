@@ -14,8 +14,9 @@
 # Ignore bundler config.
 /.bundle
 
-# Ignore all environment files.
+# Ignore all environment files (except .env.example)
 /.env*
+!/.env.example
 .envrc
 
 # Byebug/pry history
