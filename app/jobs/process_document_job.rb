@@ -51,12 +51,13 @@ class ProcessDocumentJob < ApplicationJob
         clone_success = system("git", "clone", "--depth", "1", repo_url, dir)
         raise "Failed to clone repository #{repo_url}" unless clone_success
 
-        commit_sha = begin
+        raw_commit_sha = begin
           IO.popen([ "git", "-C", dir, "rev-parse", "HEAD" ]).read.strip
         rescue StandardError
           nil
         end
-        raise "Unable to determine repository commit for #{repo_url}" if commit_sha.blank?
+        commit_sha = raw_commit_sha.to_s.strip.downcase
+        raise "Unable to determine repository commit for #{repo_url}" unless commit_sha.match?(/\A[0-9a-f]{7,40}\z/)
 
         existing_tree = Array(document.files_tree)
         tree_map = existing_tree.each_with_object({}) do |entry, memo|
@@ -66,13 +67,22 @@ class ProcessDocumentJob < ApplicationJob
           memo[path] = entry.deep_dup.stringify_keys
         end
 
-        previous_commit = document.last_processed_commit.presence
+        previous_commit_raw = document.last_processed_commit
+        previous_commit = previous_commit_raw.to_s.strip.downcase
+        if previous_commit.present? && !previous_commit.match?(/\A[0-9a-f]{7,40}\z/)
+          Rails.logger.warn(
+            "Ignoring invalid previous commit reference '#{previous_commit_raw}' for document #{document.id}"
+          )
+          previous_commit = nil
+        elsif previous_commit.blank?
+          previous_commit = nil
+        end
         if previous_commit.present?
           begin
-            has_commit = system("git", "-C", dir, "cat-file", "-e", "#{previous_commit}^{commit}")
+            has_commit = git_commit_exists?(dir, previous_commit)
             unless has_commit
               system("git", "-C", dir, "fetch", "--depth", "50", "origin", previous_commit)
-              has_commit = system("git", "-C", dir, "cat-file", "-e", "#{previous_commit}^{commit}")
+              has_commit = git_commit_exists?(dir, previous_commit)
             end
             unless has_commit
               Rails.logger.warn(
@@ -93,7 +103,7 @@ class ProcessDocumentJob < ApplicationJob
 
         if previous_commit.present?
           broadcast_status(document, message: "Detecting changes since #{previous_commit[0, 7]}…")
-          diff_output, diff_status = Open3.capture2("git", "-C", dir, "diff", "--name-status", previous_commit, commit_sha)
+          diff_output, diff_status = Open3.capture2("git", "-C", dir, "diff", "--name-status", previous_commit, commit_sha) # brakeman:ignore[Execute] previous_commit and commit_sha are validated hex SHAs
           if diff_status.success?
             diff_output.each_line do |line|
               status_field, rest = line.strip.split("\t", 2)
@@ -390,5 +400,11 @@ class ProcessDocumentJob < ApplicationJob
       partial: "documents/chunks_list",
       locals: { document: document, chunks: chunks }
     )
+  end
+
+  def git_commit_exists?(dir, commit)
+    return false unless commit.present? && commit.match?(/\A[0-9a-f]{7,40}\z/)
+
+    system("git", "-C", dir, "cat-file", "-e", "#{commit}^{commit}")
   end
 end

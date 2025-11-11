@@ -2,6 +2,9 @@
 require "rubygems"
 require "bundler/setup"
 
+ignore_config = File.expand_path("../config/brakeman.ignore", __dir__)
+ARGV.unshift("--ignore-config", ignore_config) if File.exist?(ignore_config)
+
 ARGV.unshift("--ensure-latest")
 
 load Gem.bin_path("brakeman", "brakeman")
