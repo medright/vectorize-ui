@@ -2,8 +2,12 @@
   <div class="p-4 flex flex-col gap-2">
     <%= link_to (doc.title.presence || "Untitled"), vector_store_document_path(vector_store, doc), class: "font-bold text-ink-900 hover:text-surf-700 text-lg" %>
     <span class="text-sm text-ink-900"><strong>Type:</strong> <%= doc.source_type %></span>
-    <div>
+    <div class="flex items-center gap-2">
       <%= link_to "View", vector_store_document_path(vector_store, doc), class: "btn-secondary" %>
+      <% if doc.repo? %>
+        <% processing = doc.queued? || doc.running? %>
+        <%= button_to "Refresh", refresh_vector_store_document_path(vector_store, doc), method: :post, class: "btn-secondary", disabled: processing %>
+      <% end %>
     </div>
   </div>
 </li>

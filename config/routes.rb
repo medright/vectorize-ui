@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     end
     resources :documents, only: [ :new, :create, :show ] do
       post :retry, on: :member
+      post :refresh, on: :member
     end
   end
 

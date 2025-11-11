@@ -26,15 +26,9 @@
 <% end %>
 
 <%= turbo_stream_from "document_#{@document.id}" %>
-<div id="document_<%= @document.id %>_status_wrapper" class="mb-4">
-  <%= render partial: "documents/status", locals: { document: @document, status_message: nil } %>
-</div>
+<%= render partial: "documents/status", locals: { document: @document, status_message: nil } %>
 
-<div id="document_<%= @document.id %>_repo_files">
-  <% if @document.source_type == "repo" && @document.respond_to?(:files_tree) && @document.files_tree.present? %>
-    <%= render partial: "documents/repo_files", locals: { document: @document } %>
-  <% end %>
-</div>
+<%= render partial: "documents/repo_files", locals: { document: @document } %>
 
 <% if @selected_path.present? %>
   <div class="mb-2 text-sm text-ink-900 flex items-center gap-2">
@@ -46,9 +40,7 @@
 
 <div class="flex items-center justify-between mb-2">
   <h2 class="text-lg font-bold text-ink-900">Chunks</h2>
-  <div id="document_<%= @document.id %>_chunk_count" class="text-sm font-semibold text-ink-900">
-    <%= @chunks.count %> chunks
-  </div>
+  <%= render partial: "documents/chunk_count", locals: { document: @document, chunk_count: @chunks.count } %>
 </div>
 
 <%= render partial: "documents/chunks_list", locals: { document: @document, chunks: @chunks } %>
