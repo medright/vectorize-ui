@@ -34,11 +34,11 @@ The application requires the pgvector extension for PostgreSQL to store and quer
 
 #### macOS (using Homebrew)
 ```bash
-brew install postgresql@14
+brew install postgresql
 brew install pgvector
 
 # Start PostgreSQL
-brew services start postgresql@14
+brew services start postgresql
 ```
 
 #### Ubuntu/Debian
