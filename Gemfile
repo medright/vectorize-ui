@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.0.2"
+gem "rails", "~> 8.1.0"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgresql as the database for Active Record
@@ -52,7 +52,7 @@ group :development do
   gem "web-console"
 end
 
-gem "openai", "~> 0.16.0"
+gem "openai", "~> 0.35.0"
 gem "pgvector", "~> 0.3.2"
 gem "turbo-rails", "~> 2.0"
 
@@ -62,4 +62,4 @@ gem "rubyzip", "~> 3.0"
 
 gem "dotenv-rails", "~> 3.1"
 
-gem "tiktoken_ruby", "~> 0.0.11"
+gem "tiktoken_ruby", "~> 0.0.13"
