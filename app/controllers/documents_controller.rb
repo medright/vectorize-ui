@@ -89,6 +89,22 @@ class DocumentsController < ApplicationController
     redirect_to vector_store_document_path(@vector_store, @document), notice: "Re-queued document for processing"
   end
 
+  def refresh
+    @document = @vector_store.documents.find(params[:id])
+
+    unless @document.repo?
+      redirect_to vector_store_document_path(@vector_store, @document), alert: "Refresh is only available for repository documents." and return
+    end
+
+    unless ENV["OPENAI_API_KEY"].present?
+      redirect_to vector_store_document_path(@vector_store, @document), alert: "OPENAI_API_KEY is not configured. Cannot refresh." and return
+    end
+
+    @document.update!(status: :queued, progress: 0, started_at: nil, finished_at: nil, last_error: nil)
+    ProcessDocumentJob.perform_later(@document.id)
+    redirect_back fallback_location: vector_store_document_path(@vector_store, @document), notice: "Queued repository refresh"
+  end
+
   private
   def set_vector_store
     @vector_store = VectorStore.find(params[:vector_store_id])

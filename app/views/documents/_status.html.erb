@@ -1,5 +1,6 @@
-<div class="card">
-  <div class="p-3 text-ink-900 space-y-2">
+<div id="document_<%= document.id %>_status_wrapper" class="mb-4">
+  <div class="card">
+    <div class="p-3 text-ink-900 space-y-2">
     <div>
       <% if document.status.present? %>
         <strong>Status:</strong> <span class="capitalize"><%= document.status %></span>
@@ -11,33 +12,38 @@
       <% end %>
     </div>
 
-    <% if status_message.present? %>
-      <div class="p-3 bg-yellow-100 border border-yellow-300 rounded text-ink-900 font-medium">
-        <%= status_message %>
+      <% if status_message.present? %>
+        <div class="p-3 bg-yellow-100 border border-yellow-300 rounded text-ink-900 font-medium">
+          <%= status_message %>
+        </div>
+      <% end %>
+
+      <% if document.failed? && document.last_error.present? %>
+        <div class="p-3 bg-red-100 border border-red-300 rounded text-red-800 font-medium">
+          <strong>Last error:</strong>
+          <pre class="whitespace-pre-wrap"><%= document.last_error %></pre>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="mt-3 space-y-2">
+    <% if document.failed? && document.last_error.present? %>
+      <%= button_to "Retry embedding", retry_vector_store_document_path(document.vector_store, document), method: :post, class: "btn-secondary" %>
+    <% elsif document.queued? || document.running? %>
+      <div class="card">
+        <div class="p-3 text-ink-900 font-semibold">
+          Processing… (<%= document.progress %>%)
+        </div>
+      </div>
+    <% elsif document.succeeded? && document.finished_at.present? %>
+      <div class="text-sm text-ink-900/80">
+        Completed at <%= document.finished_at.in_time_zone.strftime("%Y-%m-%d %H:%M %Z") %>
       </div>
     <% end %>
 
-    <% if document.failed? && document.last_error.present? %>
-      <div class="p-3 bg-red-100 border border-red-300 rounded text-red-800 font-medium">
-        <strong>Last error:</strong>
-        <pre class="whitespace-pre-wrap"><%= document.last_error %></pre>
-      </div>
+    <% if document.repo? && document.succeeded? && !(document.queued? || document.running?) %>
+      <%= button_to "Check for new commits", refresh_vector_store_document_path(document.vector_store, document), method: :post, class: "btn-secondary" %>
     <% end %>
   </div>
-</div>
-
-<div class="mt-3">
-  <% if document.failed? && document.last_error.present? %>
-    <%= button_to "Retry embedding", retry_vector_store_document_path(document.vector_store, document), method: :post, class: "btn-secondary" %>
-  <% elsif document.queued? || document.running? %>
-    <div class="card">
-      <div class="p-3 text-ink-900 font-semibold">
-        Processing… (<%= document.progress %>%)
-      </div>
-    </div>
-  <% elsif document.succeeded? && document.finished_at.present? %>
-    <div class="text-sm text-ink-900/80">
-      Completed at <%= document.finished_at.in_time_zone.strftime("%Y-%m-%d %H:%M %Z") %>
-    </div>
-  <% end %>
 </div>

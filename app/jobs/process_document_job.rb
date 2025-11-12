@@ -357,7 +357,8 @@ class ProcessDocumentJob < ApplicationJob
       "document_#{document.id}",
       target: "document_#{document.id}_chunk_count",
       html: ApplicationController.render(
-        inline: "#{chunk_count} chunks"
+        partial: "documents/chunk_count",
+        locals: { document: document, chunk_count: chunk_count }
       )
     )
 
