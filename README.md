@@ -45,7 +45,7 @@ brew services start postgresql
 ```bash
 sudo apt-get update
 sudo apt-get install postgresql postgresql-contrib
-sudo apt-get install postgresql-14-pgvector
+sudo apt-get install postgresql-16-pgvector
 
 # Start PostgreSQL
 sudo systemctl start postgresql
