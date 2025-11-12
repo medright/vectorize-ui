@@ -202,7 +202,7 @@ bundle exec rake solid_queue:start
 #### File Upload
 - **Single/Multiple File Upload**: Upload individual text files or multiple files at once
 - **ZIP Archive Support**: Upload ZIP files containing multiple documents
-- **Supported File Types**: 
+- **Supported File Types**:
   - Markdown (`.md`, `.markdown`, `.mdx`)
   - Text files (`.txt`)
   - Code files (`.rb`, `.py`, `.js`, `.ts`, `.tsx`, `.jsx`, `.go`, `.java`, `.kt`, `.rs`, `.c`, `.cpp`, `.h`, `.hpp`, `.swift`, `.sh`)
@@ -214,7 +214,7 @@ bundle exec rake solid_queue:start
 - **Clone & Index Repositories**: Provide a Git repository URL to clone and index the entire codebase
 - **Incremental Updates**: Re-process repositories to detect changes and update only modified files
 - **Change Detection**: Uses git diff to identify added, modified, renamed, and deleted files
-- **Smart Filtering**: 
+- **Smart Filtering**:
   - Ignores common directories (`.git`, `node_modules`, `vendor`, etc.)
   - Respects `.gitignore` patterns
   - Filters by file extensions for text content
@@ -354,8 +354,8 @@ rails dbconsole
 **pgvector extension not found**
 ```bash
 # Ensure pgvector is installed for your PostgreSQL version
-# For PostgreSQL 14:
-sudo apt-get install postgresql-14-pgvector
+# For PostgreSQL 16:
+sudo apt-get install postgresql-16-pgvector
 
 # Then recreate the database
 rails db:drop db:create db:migrate
