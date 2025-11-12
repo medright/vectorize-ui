@@ -11,10 +11,10 @@ Rails.application.routes.draw do
     member do
       get :search
     end
-    resources :documents, only: [:new, :create, :show] do
+    resources :documents, only: [ :new, :create, :show ] do
       post :retry, on: :member
     end
   end
 
-  resources :chunks, only: [:show]
+  resources :chunks, only: [ :show ]
 end

@@ -40,7 +40,7 @@ module Embedding
       texts.each do |t|
         t_tokens = estimate_tokens(t) + 8 # small per-item overhead
         # flush if adding this would exceed caps
-        if ((!batch.empty?) && (batch_tokens + t_tokens > max_tokens || batch.length >= max_items))
+        if (!batch.empty?) && (batch_tokens + t_tokens > max_tokens || batch.length >= max_items)
           results.concat(embed_batch_with_retry(batch, dimensions: dimensions))
           batch = []
           batch_tokens = 0
@@ -56,7 +56,7 @@ module Embedding
       attempt = 0
       wait = 2.0
       begin
-        return embed(batch, dimensions: dimensions)
+        embed(batch, dimensions: dimensions)
       rescue => e
         attempt += 1
         # Detect rate limit and suggested wait from message, e.g., "Please try again in 3.76s"
@@ -66,7 +66,7 @@ module Embedding
         if attempt <= max_retries && (code || msg.downcase.include?("rate limit") || msg.downcase.include?("too many requests"))
           sleep_time = retry_after && retry_after > 0 ? retry_after : wait
           sleep(sleep_time)
-          wait = [wait * 1.8, 30].min
+          wait = [ wait * 1.8, 30 ].min
           retry
         else
           raise
@@ -81,8 +81,8 @@ module Embedding
     end
 
     def self.direct_http_embed(texts:, model:, dimensions: nil)
-      require 'net/http'
-      require 'json'
+      require "net/http"
+      require "json"
       base = ENV["OPENAI_BASE_URL"].to_s.strip
       base = "https://api.openai.com/v1" if base.empty?
       uri = URI.join(base.end_with?("/") ? base : base + "/", "embeddings")
@@ -106,7 +106,7 @@ module Embedding
       body[:dimensions] = dimensions if dimensions
 
       http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = uri.scheme == 'https'
+      http.use_ssl = uri.scheme == "https"
       req = Net::HTTP::Post.new(uri.request_uri, headers)
       req.body = JSON.dump(body)
       res = http.request(req)
@@ -126,7 +126,7 @@ module Embedding
       # Ensure float array and build pgvector text literal '[f1,f2,...]'
       arr = vector.map { |v| v.to_f }
       vec_literal = "[#{arr.join(',')}]"
-      
+
       # Use a new connection to avoid transaction state issues
       ActiveRecord::Base.connection_pool.with_connection do |conn|
         # Ensure we're not in a failed transaction state

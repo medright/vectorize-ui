@@ -1,0 +1,8 @@
+{
+  "ignored_warnings": [
+    {
+      "fingerprint": "057d85f09665c135c6667c9a8b83db4fb6bc24af169c706c9fd42d137a919a89",
+      "note": "False positive: commit SHAs are validated as hex strings and passed to Open3 in array form, so no shell interpolation occurs."
+    }
+  ]
+}

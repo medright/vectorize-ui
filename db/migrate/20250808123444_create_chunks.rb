@@ -13,7 +13,7 @@ class CreateChunks < ActiveRecord::Migration[8.0]
     end
 
     # Add pgvector column using raw SQL to ensure dimensions are set
-    execute "ALTER TABLE chunks ADD COLUMN vector vector(1536)" 
+    execute "ALTER TABLE chunks ADD COLUMN vector vector(1536)"
 
     # Optional index for cosine distance; pgvector allows ivfflat index
     execute <<~SQL

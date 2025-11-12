@@ -1,0 +1,48 @@
+<h2 class="text-lg font-bold mb-2 text-ink-900">Repository Files</h2>
+<div class="card mb-4">
+  <div class="p-3 text-ink-900">
+    <% tree = {} %>
+    <% document.files_tree.each do |f| %>
+      <% path = (f["path"] || f[:path]).to_s %>
+      <% next if path.blank? %>
+      <% parts = path.split("/") %>
+      <% cursor = tree %>
+      <% parts.each_with_index do |part, i| %>
+        <% if i == parts.length - 1 %>
+          <% (cursor[:files] ||= []) << f %>
+        <% else %>
+          <% cursor[:dirs] ||= {} %>
+          <% cursor = (cursor[:dirs][part] ||= {}) %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% def render_repo_dir(name, node, doc) %>
+      <details class="pl-2">
+        <summary class="cursor-pointer select-none hover:underline font-semibold text-ink-900"><span class="font-mono"><%= name %></span></summary>
+        <% (node[:files] || []).each do |f| %>
+          <% p = (f["path"] || f[:path]) %>
+          <div class="pl-4 py-0.5 flex items-center justify-between">
+            <%= link_to (File.basename(p)), vector_store_document_path(doc.vector_store, doc, path: p), class: "underline text-surf-700 hover:text-surf-800 font-medium" %>
+            <span class="text-ink-900/70 text-xs"><%= (f["language"] || f[:language] || "") %> • <%= (f["lines"] || f[:lines] || 0) %> lines</span>
+          </div>
+        <% end %>
+        <% (node[:dirs] || {}).each do |child_name, child_node| %>
+          <%= render_repo_dir(child_name, child_node, doc) %>
+        <% end %>
+      </details>
+    <% end %>
+
+    <% top = tree %>
+    <% (top[:files] || []).each do |f| %>
+      <% p = (f["path"] || f[:path]) %>
+      <div class="py-0.5 flex items-center justify-between">
+        <%= link_to (File.basename(p)), vector_store_document_path(document.vector_store, document, path: p), class: "underline text-surf-700 hover:text-surf-800 font-medium" %>
+        <span class="text-ink-900/70 text-xs"><%= (f["language"] || f[:language] || "") %> • <%= (f["lines"] || f[:lines] || 0) %> lines</span>
+      </div>
+    <% end %>
+    <% (top[:dirs] || {}).each do |name, node| %>
+      <%= render_repo_dir(name, node, document) %>
+    <% end %>
+  </div>
+</div>

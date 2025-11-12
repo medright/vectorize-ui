@@ -20,8 +20,8 @@ class RepoWalker
   def self.git_ignored?(root, rel)
     # Use git check-ignore if available
     begin
-      out = IO.popen(["git", "-C", root, "check-ignore", rel], err: File::NULL, &:read)
-      return out.to_s.strip != ""
+      out = IO.popen([ "git", "-C", root, "check-ignore", rel ], err: File::NULL, &:read)
+      out.to_s.strip != ""
     rescue
       false
     end
