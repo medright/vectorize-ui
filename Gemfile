@@ -60,6 +60,6 @@ gem "importmap-rails", "~> 2.2"
 
 gem "rubyzip", "~> 3.0"
 
-gem "dotenv-rails", "~> 3.1"
+gem "dotenv-rails", "~> 3.2"
 
 gem "tiktoken_ruby", "~> 0.0.13"
