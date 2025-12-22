@@ -257,6 +257,9 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.3.1)
+    rake-compiler-dock (1.10.0)
+    rb_sys (0.9.123)
+      rake-compiler-dock (= 1.10.0)
     rdoc (6.15.1)
       erb
       psych (>= 4.0.0)
@@ -337,12 +340,12 @@ GEM
     thruster (0.1.16-arm64-darwin)
     thruster (0.1.16-x86_64-darwin)
     thruster (0.1.16-x86_64-linux)
-    tiktoken_ruby (0.0.13-aarch64-linux)
-    tiktoken_ruby (0.0.13-arm-linux)
-    tiktoken_ruby (0.0.13-arm64-darwin)
-    tiktoken_ruby (0.0.13-x86_64-darwin)
-    tiktoken_ruby (0.0.13-x86_64-linux)
-    tiktoken_ruby (0.0.13-x86_64-linux-musl)
+    tiktoken_ruby (0.0.14.1)
+      rb_sys (~> 0.9)
+    tiktoken_ruby (0.0.14.1-aarch64-linux)
+    tiktoken_ruby (0.0.14.1-arm64-darwin)
+    tiktoken_ruby (0.0.14.1-x86_64-darwin)
+    tiktoken_ruby (0.0.14.1-x86_64-linux)
     timeout (0.4.4)
     tsort (0.2.0)
     turbo-rails (2.0.20)
@@ -400,7 +403,7 @@ DEPENDENCIES
   solid_queue
   tailwindcss-rails
   thruster
-  tiktoken_ruby (~> 0.0.13)
+  tiktoken_ruby (~> 0.0.14)
   turbo-rails (~> 2.0)
   tzinfo-data
   web-console
