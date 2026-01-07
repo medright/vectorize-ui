@@ -62,4 +62,4 @@ gem "rubyzip", "~> 3.0"
 
 gem "dotenv-rails", "~> 3.1"
 
-gem "tiktoken_ruby", "~> 0.0.13"
+gem "tiktoken_ruby", "~> 0.0.15"
